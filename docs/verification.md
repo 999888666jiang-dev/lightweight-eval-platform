@@ -1,6 +1,6 @@
 # 验证记录 · 轻量化评测中台
 
-> 版本：v2.1（G6 发布）｜日期：2026-12-04｜状态：G6（发布完成，待架构师终检）
+> 版本：v2.2（G6 交付）｜日期：2026-12-04｜状态：G6（通过，已交付）
 > **记录规则**：本文件只记录**实际执行**过的验证（命令、样本、预期、实测、证据）；「未执行」≠「通过」；未实现项与待确认项单列，不得隐藏或默认通过。
 > 规则来源：`requirements.md`（R-01…R-17）；测试在 G4/G5 随任务补充，T-16 汇总为四类测试，T-17 回填运行验收。
 
@@ -14,7 +14,7 @@
 | G3 设计 | database-design / api-design / specs×4 / plans / tasks / ui-design / architecture + R 链贯通 | **通过（2026-12-04，D-0003 验收 PASS）** | 架构师结论：设计包齐全、R 链 6 文档 17/17、任务 14 个依赖无环、42 接口均标 R、12 表均标 R、审计 block=0；Mermaid 渲染留 T-17 |
 | G4 编码 | 任务逐项验收（T-04…T-15） | **通过（2026-12-04，D-0012 后架构师复验）** | T-04…T-15 功能与任务级实测见 §7–§17；全量 `pytest 141 passed`（G5 补测后）；截图 E2E/console 0 error |
 | G5 测试 | 四类测试 + R 矩阵实测 | **通过（2026-12-04，T-16 完成；架构师复验 141 passed）** | 全量 `pytest 141 passed`；R-01…R-16 实测 + R-17 发布后回填（详见 §2/§18/§19）；真实 50×2 压测 379.57s、重启读回、XSS/密钥/监听检查通过 |
-| G6 运行 | 启动/走查/重启读回/README 四段/终检 + GitHub | **进行中（发布完成，待架构师终检）** | 仓库 `https://github.com/999888666jiang-dev/lightweight-eval-platform`（public，main）；匿名访问 200；remote tree 85 blobs 无禁用文件；release `v1.0.0`；证据 §19 |
+| G6 运行 | 启动/走查/重启读回/README 四段/终检 + GitHub | **通过（2026-12-04，架构师终检「可交付」）** | 终检证据：运行档案 `acceptance.md`（仓库外，不发布）；仓库 public/main/匿名 200；remote tree 85 blobs 无禁用文件；release v1.0.0；架构师独立复跑 `pytest 141 passed`、health 200、数据可读；A-07 为 Vue/dist 机械误报（`frontend/src` 0 命中、XSS 实测通过），人工复核通过 |
 
 ## 2. R 矩阵（G5 / T-16 实测回填）
 
@@ -348,6 +348,7 @@
   - Release：https://github.com/999888666jiang-dev/lightweight-eval-platform/releases/tag/v1.0.0（tag `v1.0.0`）。
 - **发布后回填**：R-17 = 通过；G5 = 通过；G6 = 进行中（发布完成，待架构师终检）；README 状态改「v1.0 / G6 运行交付」；`tasks.md` T-17 通过；回填内容以独立 docs 提交推送。
 - 本地服务已停止；`data/app.db`（实测数据）未提交（Git 忽略）。
+- **终检结论（2026-12-04）**：**可交付（G0–G6 全部通过）**。终检证据：运行档案 `acceptance.md`（仓库外，不发布）；架构师独立复跑 `pytest -q` → 141 passed、真实启动 health 200 / `/` 200、运行数据可读；`git status` 干净、服务已停。审计 A-07 为 Vue 框架/dist 的机械误报（`frontend/src` 0 命中、XSS 实测通过），已在 acceptance 记录人工复核结论，仓库无需改动。
 
 ## 20. 变更记录
 
