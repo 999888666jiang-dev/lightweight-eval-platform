@@ -1,6 +1,6 @@
 # 验证记录 · 轻量化评测中台
 
-> 版本：v2.0（G5 实测）｜日期：2026-12-04｜状态：G5（T-16 完成，待验收）
+> 版本：v2.1（G6 发布）｜日期：2026-12-04｜状态：G6（发布完成，待架构师终检）
 > **记录规则**：本文件只记录**实际执行**过的验证（命令、样本、预期、实测、证据）；「未执行」≠「通过」；未实现项与待确认项单列，不得隐藏或默认通过。
 > 规则来源：`requirements.md`（R-01…R-17）；测试在 G4/G5 随任务补充，T-16 汇总为四类测试，T-17 回填运行验收。
 
@@ -13,8 +13,8 @@
 | G2 原型 | 单文件可点原型 + 走查截图 | **通过（2026-12-04，D-0002 验收 PASS）** | 架构师结论：8 路由可打开、模拟数据标注、`innerHTML`/`v-html`/`alert` 0 命中、无 CDN；6 张截图非空；原型 `prototype/index.html`；截图 `.dsh-production/evidence/g2-*.png` |
 | G3 设计 | database-design / api-design / specs×4 / plans / tasks / ui-design / architecture + R 链贯通 | **通过（2026-12-04，D-0003 验收 PASS）** | 架构师结论：设计包齐全、R 链 6 文档 17/17、任务 14 个依赖无环、42 接口均标 R、12 表均标 R、审计 block=0；Mermaid 渲染留 T-17 |
 | G4 编码 | 任务逐项验收（T-04…T-15） | **通过（2026-12-04，D-0012 后架构师复验）** | T-04…T-15 功能与任务级实测见 §7–§17；全量 `pytest 141 passed`（G5 补测后）；截图 E2E/console 0 error |
-| G5 测试 | 四类测试 + R 矩阵实测 | **进行中（T-16 完成，待验收）** | 全量 `pytest 141 passed`；R-01…R-16 实测（详见 §2/§18），R-17 未执行（T-17）；真实 50×2 压测 379.57s、重启读回、XSS/密钥/监听检查通过 |
-| G6 运行 | 启动/走查/重启读回/README 四段/终检 + GitHub | 未开始 | — |
+| G5 测试 | 四类测试 + R 矩阵实测 | **通过（2026-12-04，T-16 完成；架构师复验 141 passed）** | 全量 `pytest 141 passed`；R-01…R-16 实测 + R-17 发布后回填（详见 §2/§18/§19）；真实 50×2 压测 379.57s、重启读回、XSS/密钥/监听检查通过 |
+| G6 运行 | 启动/走查/重启读回/README 四段/终检 + GitHub | **进行中（发布完成，待架构师终检）** | 仓库 `https://github.com/999888666jiang-dev/lightweight-eval-platform`（public，main）；匿名访问 200；remote tree 85 blobs 无禁用文件；release `v1.0.0`；证据 §19 |
 
 ## 2. R 矩阵（G5 / T-16 实测回填）
 
@@ -38,7 +38,7 @@
 | R-14 性能与响应 | 50×2 真机实测 + 计时 | **通过** | 真实 50 样本 × 2 版本：100 执行、**379.57s**、`succeeded`、failed=4（每版本 2）；接口延迟 max 62ms（datasets/settings/progress/index，76 次采样）；指标可查看、无挂起（t16-real-service.json `r14`） |
 | R-15 可测试性与统一响应契约 | pytest + 状态码断言 | **通过** | 全量 `pytest -q` → **141 passed**；统一 `{code,message,data}` 与 422/404/409 原句断言分布于全部测试；临时库、`data/` 无测试库 |
 | R-16 渲染安全与网络边界 | 页面 + 源码 + 监听地址 | **通过** | XSS 样本 DOM：无 `<img>` 标签、原文转义显示（`t16-xss-dom.html`）；`v-html`/`innerHTML` 0 命中；真实 key 模式 0 命中；监听仅 `127.0.0.1:8000`，局域网 IP 访问失败（`t16-security.txt`） |
-| R-17 发布与仓库交付 | 仓库访问 + 文件扫描 + README | **未执行** | 原因：D-0013 明确本轮不发布；计划 T-17 发布后回填（仓库 URL/文件扫描/Mermaid 渲染/匿名访问） |
+| R-17 发布与仓库交付 | 仓库访问 + 文件扫描 + README | **通过** | GitHub public 仓库 `https://github.com/999888666jiang-dev/lightweight-eval-platform`（main，commit `7f5782b…` + 回填提交）；匿名 GET 200；remote tree 85 blobs，无 `.dsh-production`/`data/*.db`/`.venv`/`node_modules`/`frontend/dist`/`.env`；7 张截图 + LICENSE；`docs/architecture.md` 含 `mermaid` flowchart（GitHub 原生渲染）；release https://github.com/999888666jiang-dev/lightweight-eval-platform/releases/tag/v1.0.0 |
 
 ## 3. 四类测试矩阵（G5 实测）
 
@@ -58,8 +58,8 @@
 - [x] 密钥扫描 0 命中：仓库、日志、URL、数据库之外无真实 key（`t16-security.txt`）
 - [x] README 四段（安装 / 运行 / 测试 / 访问地址）按文档逐条执行成功（§18）
 - [x] 访问地址与实测一致，仅监听 `127.0.0.1`（`t16-security.txt`）
-- [ ] GitHub 仓库可匿名访问，文件扫描无 `.env` / 数据库 / `node_modules` / `.venv` / 真实密钥（T-17 执行）
-- [ ] 用户确认项：仓库名与可见性（默认 `lightweight-eval-platform`、public，brief A-01；T-17 发布前确认）
+- [x] GitHub 仓库可匿名访问，文件扫描无 `.env` / 数据库 / `node_modules` / `.venv` / 真实密钥（§19：public、匿名 200、tree 85 blobs 无禁用文件）
+- [x] 用户确认项：按 brief A-01 默认仓库名 `lightweight-eval-platform`、public（D-0014 指令发布）
 
 ## 5. 记录模板（每项验证照此追加）
 
@@ -79,9 +79,7 @@
 
 - 未实现：无（T-04…T-15 功能已交付；G4 已通过）。
 - 未执行（如实记录）：
-  - R-17 发布与仓库交付：本轮按 D-0013 不发布，T-17 发布后回填（仓库 URL/匿名访问/文件扫描/Mermaid 渲染）。
   - 真实远程 OpenAI 兼容调用：无真实 key，按 Q-10 用注入替身验证（`test_llm.py`、`test_settings.py`）；真实远程调用留 G6（仍无 key 则记「未执行（无 key）」）。
-  - `docs/architecture.md` 的 Mermaid 在 GitHub 页面实际渲染：T-17 发布后回填；本轮完成语法/节点静态核对。
 - 待确认：**无未决项**（Q-01…Q-11 已于 D-0002 裁决）。
 
 ## 7. G4 任务级实测（T-04）
@@ -315,7 +313,7 @@
 ## 18. G5 汇总（T-16 实测，2026-12-04）
 
 - **全量测试**：`.\.venv\Scripts\python.exe -m pytest -q` → **141 passed**，1 warning（StarletteDeprecationWarning），约 28s；新增 `tests/test_boundaries.py` 4 个、`test_runner::test_three_queued_runs_complete_independently`、`test_compare::test_compare_tie_break_prefers_label_order`。
-- **R 矩阵回填**：R-01…R-16 = 通过（R-11 的 GitHub Mermaid 渲染待 T-17）；R-17 = 未执行（T-17）；详见 §2。
+- **R 矩阵回填**：R-01…R-17 = 通过（R-17 已发布后回填，详见 §19）；详见 §2。
 - **四类测试**：正常 / 错误 / 边界 / 持久化均通过，详见 §3。
 - **R-14 真实压测（未缩小规模）**：50 条样本 × 2 版本 = 100 次执行，真实 Ollama `qwen2.5:7b`，并发 2；`succeeded`，总耗时 **379.57s**，failed=4（每版本 2），`sample_rows=100`；版本 A 指标：n_total=50 / n_valid=48 / 失败率 4.00 / 指令 100.00 / 完成 100.00 / 幻觉 0.00 / 合规 97.92 / 质量 4.95 / 综合 99.60；运行期间接口延迟 max：datasets 47ms、settings 32ms、progress 62ms、index 32ms（76 次采样）；无挂起。证据 `.dsh-production/evidence/t16-real-service.json` → `r14`。
 - **R-16 安全四项**（证据 `t16-security.txt` / `t16-xss-dom.html`）：
@@ -329,9 +327,29 @@
   - 运行：`.\\.venv\\Scripts\\python.exe run.py` → `http://127.0.0.1:8000`，`GET /api/health` 200、`GET /` 200（473B index）；
   - 测试：`.\.venv\Scripts\python.exe -m pytest -q` → 141 passed；
   - 访问：真实 API 走查「`POST /api/seed` → 发起 2 个评测运行 → 指标/对比/报告」成功（运行 14/15 均 succeeded，推荐 A，报告 `t16-readme-report.md` 1,890B）；页面走查截图见 T-14 `g4-*.png`。
-- **未执行**：R-17 发布；真实远程 OpenAI 调用（无 key）；Mermaid GitHub 渲染（T-17）；均在 §6 列明。
+- **未执行**：真实远程 OpenAI 调用（无 key）；其余均已执行，见 §6。
 
-## 19. 变更记录
+## 19. G6 运行与发布（T-17，2026-12-04）
+
+- **发布前清洗（已实际修改）**：
+  - `AGENTS.md` 3 处绝对路径 → 通用描述（开工任务书/工作区基线在仓库外）；
+  - `docs/conventions.md` 5 处 → 通用描述（工作区基线、合规总览、仓库根 `.venv`）；
+  - `docs/requirements.md` 1 处 → 开工任务书（仓库外）；
+  - `prototype/README.md` 1 处 `file:///E:/...` → 「直接双击本目录下的 `index.html`」。
+- **三项扫描（发布前，证据 `.dsh-production/evidence/publish-scan.txt`）**：79 个文本文件扫描；绝对路径命中 **0**；真实密钥模式命中 **0**；待提交集合 85 文件，无 `.dsh-production`/`data/*.db`/`.venv`/`node_modules`/`frontend/dist`/`.env`/日志。
+- **新增发布资产**：`docs/screenshots/` 7 张（dashboard/runs/run-detail/compare/badcases/settings 1440 + dashboard 375）；`LICENSE`（MIT，`Copyright (c) 2026 999888666jiang-dev`）；README 增截图、架构图链接、「本地 Demo / key 运行期提供」声明、许可段；`.gitignore` 补 `*.log`。
+- **Git 与发布**：
+  - `git init -b main`；用户 `999888666jiang-dev` / 邮箱 noreply；提交 `7f5782b30995a0ea396582c9c34a217342ce3201`（85 files, 17588 insertions）；
+  - `E:\gh.exe repo create lightweight-eval-platform --public --source . --remote origin --push` → 成功；仓库 **https://github.com/999888666jiang-dev/lightweight-eval-platform**（public，默认分支 `main`）；
+  - `gh repo view … --json url,visibility,defaultBranchRef` → `{"url":"https://github.com/999888666jiang-dev/lightweight-eval-platform","visibility":"PUBLIC","defaultBranchRef":{"name":"main"}}`；
+  - 匿名访问（无头/无 cookie）`https://github.com/999888666jiang-dev/lightweight-eval-platform` → **HTTP 200**；raw README 200；
+  - remote tree（`gh api repos/…/git/trees/HEAD?recursive=1`）：**85 blobs**，无 `.dsh-production`/`data/*.db`/`.venv`/`node_modules`/`frontend/dist`/`.env`/日志；含 7 张 `docs/screenshots/` 与 `LICENSE`；
+  - `docs/architecture.md` 远程内容含 ` ```mermaid ` + `flowchart`（GitHub 原生渲染），节点覆盖浏览器/FastAPI/队列/SQLite/Ollama/OpenAI 兼容；
+  - Release：https://github.com/999888666jiang-dev/lightweight-eval-platform/releases/tag/v1.0.0（tag `v1.0.0`）。
+- **发布后回填**：R-17 = 通过；G5 = 通过；G6 = 进行中（发布完成，待架构师终检）；README 状态改「v1.0 / G6 运行交付」；`tasks.md` T-17 通过；回填内容以独立 docs 提交推送。
+- 本地服务已停止；`data/app.db`（实测数据）未提交（Git 忽略）。
+
+## 20. 变更记录
 
 | 日期 | 变更 | 原因 |
 |---|---|---|
@@ -346,3 +364,4 @@
 | 2026-12-04 | G4 编码完成（T-14 待验收）：Vue3/Vite/ECharts 前端 8 页、真实 Ollama E2E、截图/报告/导出、README 四段实测；全量 130 passed | D-0011 / T-14 |
 | 2026-12-04 | G4 编码完成（T-15 待验收）：docs/examples 示例资产 + `POST /api/seed` 幂等导入 + 前端入口；全量 135 passed | D-0012 / T-15 |
 | 2026-12-04 | G4 通过；G5 进行中（T-16 待验收）：四类测试/R 矩阵回填（R-01…R-16 通过、R-17 未执行）、真实 50×2 压测、重启读回、R-16 安全；全量 141 passed | D-0013 / T-16 |
+| 2026-12-04 | G5 通过；G6 进行中（发布完成待终检）：绝对路径清洗/密钥扫描 0、public 仓库发布、匿名 200、remote tree 85 blobs 无禁用文件、release v1.0.0、R-17 回填 | D-0014 / T-17 |

@@ -22,7 +22,7 @@
 | T-14 | 前端页面（Vue3 + Vite + ECharts，8 页 + 联调） | R-01…R-11（UI 侧）、R-16 | T-13 | `frontend/package.json`、`frontend/package-lock.json`、`frontend/vite.config.js`、`frontend/src/**` | `npm run build` 成功；8 个页面可访问；空态/加载/错误/toast 齐全；375 汉堡菜单与表格滚动提示生效；`v-html`/`innerHTML` 0 命中；E2E 截图存档 | L | 通过 |
 | T-15 | 示例资产 + 架构图 + 演示报告 + seed API | R-11、R-09（示例报告）、R-17（部分） | T-12、T-13 | `docs/examples/demo_dataset.json`、`demo_rubric.json`、`demo_targets.json`、`demo_report.md`、`badcase_sample.json`、`backend/seed.py`、`tests/test_seed.py`、`docs/architecture.md` | pytest：首次 seed 201 创建 1 数据集（≥20 条）/1 Rubric/2 版本；重复 seed 200 message「示例数据已导入」且条数不变；示例 JSON 可解析；`docs/architecture.md` Mermaid 可渲染 | M | 通过 |
 | T-16 | 联调 + 四类测试补全 + verification 实测回填 | R-12…R-16（实测）、全部 R（回归） | T-14、T-15 | `tests/**`、`backend/**`、`frontend/**`、`docs/verification.md` | `python -m pytest -q` 全绿；四类测试各至少 1 用例（正常/错误/边界/持久化）；verification R 矩阵按实测回填，未执行项单列；E2E 走查截图 | L | 已完成（待验收） |
-| T-17 | 发布准备 + GitHub push | R-17 | T-16 | `README.md`、`docs/screenshots/**`、`docs/examples/**`、`docs/architecture.md`、`LICENSE`、`.gitignore`、Git 仓库 | 按 README 四段命令逐条执行成功；仓库文件扫描无 `.env`/`db`/`node_modules`/`.venv`/真实 key；`gh repo view` 可访问；Mermaid 正常渲染 | M | 待开始 |
+| T-17 | 发布准备 + GitHub push | R-17 | T-16 | `README.md`、`docs/screenshots/**`、`docs/examples/**`、`docs/architecture.md`、`LICENSE`、`.gitignore`、Git 仓库 | 按 README 四段命令逐条执行成功；仓库文件扫描无 `.env`/`db`/`node_modules`/`.venv`/真实 key；`gh repo view` 可访问；Mermaid 正常渲染 | M | 通过 |
 
 ## 2. R ↔ T 追溯（每个 R 至少 1 个 T）
 

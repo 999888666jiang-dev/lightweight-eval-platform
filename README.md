@@ -4,7 +4,8 @@
 
 > **本仓库为本地 Demo**：服务只监听 `127.0.0.1`；远程 OpenAI 兼容调用需在运行期于设置页提供 API key（只存本地 SQLite，不落盘、不入库）。
 
-> 当前状态：**G5 测试阶段（T-16 待验收；G4 已通过）**。四类测试与 R 矩阵已实测回填（R-01…R-16 通过，R-17 待发布）；`pytest 141 passed`；真实 50×2 Ollama 压测、重启读回与安全边界检查通过。本机 `data/app.db` 保留 G4/G5 实测数据（Git 忽略）。
+> 当前状态：**v1.0 / G6 运行交付（发布完成，待架构师终检）**。仓库：https://github.com/999888666jiang-dev/lightweight-eval-platform · Release：https://github.com/999888666jiang-dev/lightweight-eval-platform/releases/tag/v1.0.0
+> 四类测试与 R 矩阵已实测回填（R-01…R-17 通过）；`pytest 141 passed`；真实 50×2 Ollama 压测、重启读回与安全边界检查通过。本机 `data/app.db` 保留实测数据（Git 忽略）。
 
 ## 亮点
 
