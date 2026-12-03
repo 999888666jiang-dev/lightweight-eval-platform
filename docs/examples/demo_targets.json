@@ -1,0 +1,20 @@
+[
+  {
+    "provider": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:7b",
+    "system_prompt": "你是严谨、简洁的中文助手，先给结论再给必要说明。",
+    "temperature": 0.2,
+    "max_tokens": 512,
+    "note": "演示版本 A：低温、结论先行"
+  },
+  {
+    "provider": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:7b",
+    "system_prompt": "你是友好的中文助手，用分点方式回答，避免冗长。",
+    "temperature": 0.7,
+    "max_tokens": 512,
+    "note": "演示版本 B：较高温、分点表达"
+  }
+]

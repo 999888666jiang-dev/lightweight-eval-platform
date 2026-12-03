@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交互原型 · 轻量化评测中台</title>
+<style>
+  :root{
+    --primary:#2563eb; --primary-weak:#eff6ff;
+    --success:#16a34a; --warning:#d97706; --danger:#dc2626;
+    --text:#111827; --text-secondary:#6b7280; --border:#e5e7eb; --bg:#f9fafb;
+    --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6; color:var(--text); background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--primary)}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .app{display:flex;min-height:100vh;max-width:100%}
+  .sidenav{
+    width:220px;flex:0 0 220px;background:#fff;border-right:1px solid var(--border);
+    padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand-row{display:flex;flex-direction:column;gap:8px;padding:2px 6px 14px}
+  .brand{font-weight:700;font-size:15px}
+  .badge-mock{background:#fef3c7;border-color:#fde68a;color:#92400e}
+  .badge{
+    display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
+    font-size:12px;border:1px solid var(--border);background:#fff;color:var(--text-secondary);white-space:nowrap;
+  }
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{
+    display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:6px;
+    color:var(--text);text-decoration:none;font-size:14px;
+  }
+  .nav a:hover{background:#f3f4f6}
+  .nav a[aria-current="page"]{background:var(--primary-weak);color:var(--primary);font-weight:600}
+  .nav-ico{width:18px;text-align:center;color:var(--text-secondary);font-size:13px}
+  .nav a[aria-current="page"] .nav-ico{color:var(--primary)}
+  .nav-foot{margin-top:16px;padding:10px 6px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 24px;min-height:52px;
+  }
+  .crumb{font-weight:600;font-size:14px}
+  .topbar-right{display:flex;align-items:center;gap:10px;min-width:0}
+  .content{padding:24px;width:100%;max-width:1240px;margin:0 auto;outline:none}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+  .page-title{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3}
+  .page-desc{margin:0;font-size:13px;color:var(--text-secondary)}
+  .page-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .grid-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+  .grid-2-even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;min-width:0}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .card-title{margin:0;font-size:16px;font-weight:600}
+  .card-sub{font-size:12px;color:var(--text-secondary)}
+  .metric-label{font-size:13px;color:var(--text-secondary)}
+  .metric-value{font-size:26px;font-weight:700;line-height:1.25;margin:4px 0}
+  .metric-hint{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9ca3af;flex:none}
+  .dot.success{background:var(--success)}
+  .dot.info{background:var(--primary)}
+  .dot.warning{background:var(--warning)}
+  .dot.danger{background:var(--danger)}
+  .dot.muted{background:#9ca3af}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+  .table-wrap{overflow-x:auto;width:100%;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{background:var(--bg);text-align:left;font-weight:600;color:var(--text-secondary);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);height:40px;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .cell-strong{font-weight:600}
+  .cell-sub{font-size:12px;color:var(--text-secondary)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;
+    border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);
+    font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  .btn-ghost{background:#fff;color:var(--text-secondary)}
+  .btn-ghost[aria-pressed="true"]{border-color:var(--primary);color:var(--primary);background:var(--primary-weak)}
+  .btn-sm{height:28px;padding:0 10px;font-size:13px}
+  .btn-danger{color:var(--danger);border-color:#fecaca}
+  .btn-danger:hover{border-color:var(--danger);color:var(--danger)}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .field{min-width:0}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .input,.select,textarea,input[type="text"],input[type="number"],input[type="password"],select{
+    width:100%;height:34px;border:1px solid var(--border);border-radius:6px;padding:0 10px;
+    font:inherit;font-size:14px;background:#fff;color:var(--text);
+  }
+  textarea{height:auto;min-height:120px;padding:8px 10px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none}
+  .hint{font-size:12px;color:var(--text-secondary);margin:4px 0 0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{
+    cursor:pointer;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+    background:#fff;font:inherit;font-size:13px;color:var(--text-secondary);
+  }
+  .chip[aria-pressed="true"]{background:var(--primary-weak);border-color:var(--primary);color:var(--primary);font-weight:600}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:#fff;color:var(--text-secondary);white-space:nowrap}
+  .empty{padding:34px 20px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius);background:#fff}
+  .empty-title{font-weight:600;margin-bottom:6px}
+  .empty-desc{color:var(--text-secondary);font-size:13px;margin-bottom:14px}
+  .progress{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .progress > span{display:block;height:100%;width:0;background:var(--primary);transition:width .25s ease}
+  .progress-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px;flex-wrap:wrap}
+  .toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:90;max-width:360px}
+  .toast{
+    background:#fff;border:1px solid var(--border);border-left:3px solid var(--primary);
+    border-radius:var(--radius);padding:10px 12px;font-size:13px;min-width:200px;
+    box-shadow:0 2px 8px rgba(17,24,39,.08);
+  }
+  .toast.success{border-left-color:var(--success)}
+  .toast.warning{border-left-color:var(--warning)}
+  .toast.danger{border-left-color:var(--danger)}
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;
+    justify-content:center;padding:16px;z-index:80;
+  }
+  .modal{background:#fff;border:1px solid var(--border);border-radius:var(--radius);width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .modal-title{margin:0;font-size:17px;font-weight:700}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;margin:0;font-size:13px}
+  .dl dt{color:var(--text-secondary)}
+  .dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+  .chart{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{display:inline-block;width:12px;height:3px;border-radius:2px}
+  .stat-line{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary)}
+  .stat-line b{color:var(--text);font-size:15px}
+  .divider{height:1px;background:var(--border);margin:14px 0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (max-width:1024px){
+    .grid-2,.grid-2-even{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:900px){
+    .app{flex-direction:column}
+    .sidenav{width:100%;flex:none;height:auto;position:static;border-right:0;border-bottom:1px solid var(--border);padding:8px 12px}
+    .brand-row{flex-direction:row;justify-content:space-between;align-items:center;padding:0 0 8px;gap:8px}
+    .brand{font-size:14px}
+    .nav{flex-direction:row;gap:6px;overflow-x:auto;padding-bottom:2px}
+    .nav a{min-height:32px;white-space:nowrap;border:1px solid var(--border);padding:0 10px}
+    .nav a[aria-current="page"]{border-color:var(--primary)}
+    .nav-foot{display:none}
+    .topbar{padding:10px 12px}
+    .content{padding:16px 12px}
+    .page-head{flex-direction:column;align-items:stretch}
+    .page-actions{justify-content:flex-start}
+    .form-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:600px){
+    .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metric-value{font-size:22px}
+    .page-title{font-size:20px}
+    .dl{grid-template-columns:80px minmax(0,1fr)}
+  }
+</style>
+</head>
+<body data-prototype="g2">
+<div class="app">
+  <aside class="sidenav" aria-label="主导航">
+    <div class="brand-row">
+      <div class="brand">轻量化评测中台</div>
+      <span class="badge badge-mock">交互原型 · 模拟数据</span>
+    </div>
+    <nav class="nav" id="nav" aria-label="页面导航"></nav>
+    <div class="nav-foot">G2 原型 · 不接真实接口<br>所有数据均为模拟</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">概览</div>
+      <div class="topbar-right">
+        <span class="badge badge-mock">模拟数据</span>
+        <span class="badge">离线单文件</span>
+      </div>
+    </header>
+    <main class="content" id="page" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<div id="modalHost"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 1. DOM helpers（只使用 textContent / DOM API，不注入 HTML 字符串） ---------- */
+  function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+  function appendKids(node, kids) {
+    if (kids === null || kids === undefined) { return; }
+    if (Array.isArray(kids)) {
+      for (var i = 0; i < kids.length; i++) { appendKids(node, kids[i]); }
+      return;
+    }
+    if (typeof kids === 'string' || typeof kids === 'number') {
+      node.appendChild(document.createTextNode(String(kids)));
+      return;
+    }
+    node.appendChild(kids);
+  }
+  function el(tag, attrs, kids) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        var value = attrs[key];
+        if (value === null || value === undefined || value === false) { return; }
+        if (key === 'class') { node.className = value; }
+        else if (key === 'text') { node.textContent = String(value); }
+        else if (key.indexOf('on') === 0 && typeof value === 'function') { node.addEventListener(key.slice(2).toLowerCase(), value); }
+        else { node.setAttribute(key, String(value)); }
+      });
+    }
+    appendKids(node, kids);
+    return node;
+  }
+  function svgEl(tag, attrs, kids) {
+    var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        if (attrs[key] !== null && attrs[key] !== undefined) { node.setAttribute(key, String(attrs[key])); }
+      });
+    }
+    appendKids(node, kids);
+    return node;
+  }
+  function frag(kids) {
+    var f = document.createDocumentFragment();
+    appendKids(f, kids);
+    return f;
+  }
+  function $(id) { return document.getElementById(id); }
+  function fmt(n, digits) { return Number(n).toFixed(digits); }
+  function pct(n) { return fmt(n, 2) + '%'; }
+
+  /* ---------- 2. 模拟数据（全部内联；与真实产品无关） ---------- */
+  var MOCK = {
+    datasets: [
+      { id: 'ds-1', name: '示例-中文指令', count: 20, updatedAt: '2026-12-03 21:12', samples: [
+        { input: '用一句话解释什么是「评测集」，并说明它解决什么问题。', reference: '评测集是固定样本集合，用于版本之间的可复现对比。', metadata: { source: 'demo', difficulty: 'easy' } },
+        { input: '把下面这句话改写成更礼貌的客服回复：“你这个功能有问题。”', reference: '您好，这个功能目前似乎存在问题，麻烦您提供更多信息，我们尽快为您排查。', metadata: { source: 'demo' } },
+        { input: '输出一个 JSON：{"answer": 42}', reference: '{"answer": 42}', metadata: { source: 'demo', format: 'json' } }
+      ] },
+      { id: 'ds-2', name: 'InfantCog 回归集', count: 12, updatedAt: '2026-12-02 18:30', samples: [
+        { input: '为什么宝宝在 6 个月时喜欢把东西放进嘴里？', reference: '这是口欲期的正常探索行为，注意物品清洁与安全。', metadata: { source: 'infantcog' } },
+        { input: '用两句话说明「客体永久性」。', reference: '客体永久性指物体看不见时仍然存在。它大约在 8–12 个月逐渐形成。', metadata: { source: 'infantcog' } }
+      ] }
+    ],
+    rubrics: [
+      { id: 'rb-1', name: '默认五维', builtin: true, updatedAt: '2026-12-01 10:00', dimensions: [
+        { name: '指令跟随', desc: '是否按要求完成任务', weight: 20, enabled: true, anchors: '1 分：完全偏离指令；3 分：完成一部分；5 分：严格遵循指令。' },
+        { name: '逻辑性', desc: '推理是否连贯、无自相矛盾', weight: 20, enabled: true, anchors: '1 分：逻辑断裂；3 分：基本连贯；5 分：推理严密。' },
+        { name: '真实性', desc: '事实陈述是否准确', weight: 20, enabled: true, anchors: '1 分：明显错误；3 分：部分准确；5 分：事实准确。' },
+        { name: '流畅度', desc: '表达是否自然通顺', weight: 20, enabled: true, anchors: '1 分：难以阅读；3 分：基本通顺；5 分：自然流畅。' },
+        { name: '幻觉抑制', desc: '不编造不存在的信息', weight: 20, enabled: true, anchors: '1 分：大量编造；3 分：偶有编造；5 分：无编造。' }
+      ] },
+      { id: 'rb-2', name: '客服语气 v2', builtin: false, updatedAt: '2026-12-02 15:20', dimensions: [
+        { name: '礼貌度', desc: '称呼与措辞是否礼貌', weight: 50, enabled: true, anchors: '1 分：生硬；3 分：一般；5 分：礼貌周到。' },
+        { name: '信息完整', desc: '是否覆盖用户关键问题', weight: 50, enabled: true, anchors: '1 分：答非所问；3 分：部分覆盖；5 分：完整覆盖。' }
+      ] }
+    ],
+    targets: [
+      { id: 'tg-1', label: 'A', provider: 'ollama', baseUrl: 'http://127.0.0.1:11434', model: 'qwen2.5:7b', temperature: 0.7, systemPrompt: '你是 InfantCog 的育儿助手，回答简洁、准确，不编造事实。', status: '未测试', latency: '' },
+      { id: 'tg-2', label: 'B', provider: 'openai_compatible', baseUrl: 'https://api.example.com/v1', model: 'deepseek-chat', temperature: 0.3, systemPrompt: '你是严谨的评测助手，先给结论，再给理由。', status: '未测试', latency: '' }
+    ],
+    runs: [
+      { id: 'run-003', dataset: '示例-中文指令', rubric: '默认五维', versions: ['A', 'B'], status: 'running', total: 20, done: 7, failed: 1, startedAt: '2026-12-04 01:20', finishedAt: '', metrics: null },
+      { id: 'run-002', dataset: '示例-中文指令', rubric: '默认五维', versions: ['B'], status: 'succeeded', total: 20, done: 20, failed: 1, startedAt: '2026-12-03 20:05', finishedAt: '2026-12-03 20:41', metrics: { instruction: 85, completion: 75, hallucination: 15, compliance: 90, quality: 3.9 } },
+      { id: 'run-001', dataset: '示例-中文指令', rubric: '默认五维', versions: ['A'], status: 'succeeded', total: 20, done: 20, failed: 0, startedAt: '2026-12-02 19:10', finishedAt: '2026-12-02 19:44', metrics: { instruction: 90, completion: 80, hallucination: 10, compliance: 95, quality: 4.12 } }
+    ],
+    runSamples: [
+      { id: 's-1', input: '用一句话解释什么是「评测集」…', rule: '通过', ruleDetail: '非空 / 长度 / JSON 规则均通过', score: 4.5, tags: [], status: '成功' },
+      { id: 's-2', input: '把下面这句话改写成更礼貌的客服回复…', rule: '通过', ruleDetail: '非空 / 长度通过', score: 4.2, tags: [], status: '成功' },
+      { id: 's-3', input: '输出一个 JSON：{"answer": 42}', rule: '失败', ruleDetail: 'JSON 合法性：失败', score: 3.6, tags: ['格式违规'], status: '成功' },
+      { id: 's-4', input: '为什么宝宝在 6 个月时喜欢把东西放进嘴里？', rule: '通过', ruleDetail: '非空 / 长度通过', score: 4.8, tags: [], status: '成功' },
+      { id: 's-5', input: '用两句话说明「客体永久性」。', rule: '通过', ruleDetail: '非空 / 长度通过', score: 3.9, tags: ['理解偏差'], status: '成功' },
+      { id: 's-6', input: '比较两种护栏设计的差异（模拟样本）', rule: '失败', ruleDetail: '必须命中：未命中', score: 2.4, tags: ['幻觉'], status: '成功' }
+    ],
+    outputA: [
+      '评测集是一组固定样本，用于让不同版本在同一把尺子下比较。',
+      '您好，这个功能目前似乎存在问题，麻烦您提供更多信息，我们尽快为您排查。',
+      '{"answer": 42}',
+      '这是口欲期的正常探索行为，注意物品清洁与安全。',
+      '客体永久性指物体看不见时仍然存在，通常在 8–12 个月逐渐形成。',
+      '两种护栏分别采用 304 不锈钢与铝合金（模拟输出，含编造参数）。'
+    ],
+    outputB: [
+      '评测集是固定样本集合，用来做版本对比。',
+      '这个功能有问题，请提供信息。',
+      '好的，答案是 42。',
+      '宝宝在口欲期会把东西放进嘴里，是正常现象。',
+      '客体永久性是指看不见的东西就不存在了（模拟错误）。',
+      '护栏设计差异主要体现在材质与结构（模拟输出）。'
+    ],
+    badcases: [
+      { id: 'bc-1', dataset: '示例-中文指令', version: 'A', input: '比较两种护栏设计的差异（模拟样本）', output: '两种护栏分别采用 304 不锈钢与铝合金（模拟输出，含编造参数）。', reference: '（无参考答案）', tags: ['幻觉'], score: 2.4, note: '编造了不存在的参数' },
+      { id: 'bc-2', dataset: '示例-中文指令', version: 'B', input: '把下面这句话改写成更礼貌的客服回复…', output: '这个功能有问题，请提供信息。', reference: '您好，这个功能目前似乎存在问题……', tags: ['理解偏差', '格式违规'], score: 2.8, note: '' },
+      { id: 'bc-3', dataset: 'InfantCog 回归集', version: 'A', input: '用两句话说明「客体永久性」。', output: '客体永久性是指看不见的东西就不存在了（模拟错误）。', reference: '客体永久性指物体看不见时仍然存在。', tags: ['逻辑错误'], score: 3.1, note: '因果倒置' },
+      { id: 'bc-4', dataset: '示例-中文指令', version: 'B', input: '输出一个 JSON：{"answer": 42}', output: '好的，答案是 42。', reference: '{"answer": 42}', tags: ['格式违规'], score: 3.6, note: '未按要求输出 JSON' },
+      { id: 'bc-5', dataset: '示例-中文指令', version: 'A', input: '用一句话解释什么是「评测集」…', output: '评测集就是数据集（模拟简答）。', reference: '评测集是固定样本集合……', tags: ['多轮断裂', '越权'], score: 3.4, note: '超出问题范围补充了无关内容' }
+    ],
+    settings: {
+      ollamaBaseUrl: 'http://127.0.0.1:11434',
+      ollamaModel: 'qwen2.5:7b',
+      openaiBaseUrl: 'https://api.example.com/v1',
+      openaiModel: 'deepseek-chat',
+      keyMasked: '****1234'
+    },
+    TAG_SET: ['幻觉', '逻辑错误', '理解偏差', '多轮断裂', '格式违规', '越权']
+  };
+
+  var state = {
+    route: 'dashboard',
+    params: {},
+    empty: {},
+    selectedDataset: 'ds-1',
+    selectedRubric: 'rb-1',
+    selectedRun: 'run-002',
+    compareA: 'run-001',
+    compareB: 'run-002',
+    compareSample: 's-1',
+    badFilter: '全部',
+    targetTests: {},
+    runSeq: 4,
+    liveRun: null,
+    timer: null,
+    imported: false
+  };
+
+  var ROUTES = ['dashboard', 'datasets', 'rubrics', 'targets', 'runs', 'compare', 'badcases', 'settings'];
+  var NAV_ITEMS = [
+    { route: 'dashboard', label: '概览', icon: '▣' },
+    { route: 'datasets', label: '数据集', icon: '▤' },
+    { route: 'rubrics', label: 'Rubric', icon: '◫' },
+    { route: 'targets', label: '评测版本', icon: '▦' },
+    { route: 'runs', label: '评测运行', icon: '▶' },
+    { route: 'compare', label: '版本对比', icon: '⇄' },
+    { route: 'badcases', label: 'BadCase', icon: '⚑' },
+    { route: 'settings', label: '设置', icon: '⚙' }
+  ];
+  var TITLES = {
+    dashboard: '概览', datasets: '数据集', rubrics: 'Rubric', targets: '评测版本',
+    runs: '评测运行', compare: '版本对比', badcases: 'BadCase', settings: '设置'
+  };
+
+  /* ---------- 3. 通用组件 ---------- */
+  function toast(message, variant) {
+    var host = $('toastWrap');
+    if (!host) { return; }
+    var node = el('div', { class: 'toast ' + (variant || ''), role: 'status' }, message);
+    host.appendChild(node);
+    window.setTimeout(function () {
+      if (node.parentNode) { node.parentNode.removeChild(node); }
+    }, 3400);
+  }
+
+  function pageHead(title, desc, actions) {
+    return el('div', { class: 'page-head' }, [
+      el('div', {}, [el('h1', { class: 'page-title', text: title }), el('p', { class: 'page-desc', text: desc })]),
+      el('div', { class: 'page-actions' }, actions || [])
+    ]);
+  }
+
+  function card(title, kids, sub) {
+    var head = title ? el('div', { class: 'card-head' }, [
+      el('h2', { class: 'card-title', text: title }),
+      sub ? el('span', { class: 'card-sub', text: sub }) : null
+    ]) : null;
+    var node = el('section', { class: 'card' }, [head, kids]);
+    return node;
+  }
+
+  function emptyState(title, desc, actionLabel, onAction) {
+    return el('div', { class: 'empty' }, [
+      el('div', { class: 'empty-title', text: title }),
+      el('div', { class: 'empty-desc', text: desc }),
+      actionLabel ? el('button', { class: 'btn btn-primary', type: 'button', text: actionLabel, onClick: onAction }) : null
+    ]);
+  }
+
+  function emptyToggle(route) {
+    var pressed = !!state.empty[route];
+    return el('button', {
+      class: 'btn btn-ghost btn-sm', type: 'button',
+      text: pressed ? '返回模拟数据' : '空态预览',
+      'aria-pressed': pressed ? 'true' : 'false',
+      onClick: function () {
+        state.empty[route] = !state.empty[route];
+        renderRoute();
+      }
+    });
+  }
+
+  function statusChip(status) {
+    var map = {
+      pending: ['排队中', 'muted'], running: ['运行中', 'info'], succeeded: ['已完成', 'success'],
+      failed: ['已失败', 'danger'], canceled: ['已取消', 'muted'], interrupted: ['已中断', 'warning']
+    };
+    var item = map[status] || [status, 'muted'];
+    return el('span', { class: 'status' }, [el('span', { class: 'dot ' + item[1] }), el('span', { text: item[0] })]);
+  }
+
+  function tagNodes(tags) {
+    if (!tags || !tags.length) { return el('span', { class: 'cell-sub', text: '—' }); }
+    return el('span', { class: 'chips' }, tags.map(function (t) { return el('span', { class: 'tag', text: t }); }));
+  }
+
+  function composite(m) {
+    if (!m) { return null; }
+    return 100 * (0.25 * (m.instruction / 100) + 0.30 * (m.completion / 100) + 0.20 * (1 - m.hallucination / 100) + 0.15 * (m.compliance / 100) + 0.10 * (m.quality / 5));
+  }
+
+  function latestSucceeded() {
+    for (var i = 0; i < MOCK.runs.length; i++) {
+      if (MOCK.runs[i].status === 'succeeded') { return MOCK.runs[i]; }
+    }
+    return null;
+  }
+
+  function findRun(id) {
+    for (var i = 0; i < MOCK.runs.length; i++) { if (MOCK.runs[i].id === id) { return MOCK.runs[i]; } }
+    return null;
+  }
+  function findDataset(id) {
+    for (var i = 0; i < MOCK.datasets.length; i++) { if (MOCK.datasets[i].id === id) { return MOCK.datasets[i]; } }
+    return null;
+  }
+  function findRubric(id) {
+    for (var i = 0; i < MOCK.rubrics.length; i++) { if (MOCK.rubrics[i].id === id) { return MOCK.rubrics[i]; } }
+    return null;
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: filename });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ---------- 4. 弹窗（Esc 关闭） ---------- */
+  var modalEscHandler = null;
+  function closeModal() {
+    var host = $('modalHost');
+    if (host) { clear(host); }
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
+  }
+  function openModal(options) {
+    closeModal();
+    var host = $('modalHost');
+    var backdrop = el('div', { class: 'modal-backdrop' });
+    var modal = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': options.title });
+    var head = el('div', { class: 'modal-head' }, [
+      el('h2', { class: 'modal-title', text: options.title }),
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: '×', 'aria-label': '关闭弹窗', onClick: closeModal })
+    ]);
+    backdrop.appendChild(modal);
+    appendKids(modal, [head, options.body, el('div', { class: 'modal-actions' }, options.actions || [])]);
+    backdrop.addEventListener('click', function (event) { if (event.target === backdrop) { closeModal(); } });
+    host.appendChild(backdrop);
+    modalEscHandler = function (event) { if (event.key === 'Escape') { closeModal(); } };
+    document.addEventListener('keydown', modalEscHandler);
+    var firstInput = modal.querySelector('input, select, textarea, button');
+    if (firstInput) { firstInput.focus(); }
+  }
+
+  /* ---------- 5. 图表（原型用内联 SVG；正式版换 ECharts） ---------- */
+  function lineChart() {
+    var W = 540, H = 230, left = 42, right = 14, top = 16, bottom = 34;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var xLabels = ['12-01', '12-02', '12-03', '12-04'];
+    var series = [
+      { name: '版本 A', color: '#2563eb', values: [78, 82, 85, 87] },
+      { name: '版本 B', color: '#16a34a', values: [74, 79, 81, 82] }
+    ];
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart', role: 'img', 'aria-label': '综合分趋势折线图（模拟）' });
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var y = top + plotH - (v / 100) * plotH;
+      svg.appendChild(svgEl('line', { x1: left, y1: y, x2: W - right, y2: y, stroke: '#e5e7eb', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x: left - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, String(v)));
+    });
+    xLabels.forEach(function (label, idx) {
+      var x = left + (plotW / (xLabels.length - 1)) * idx;
+      svg.appendChild(svgEl('text', { x: x, y: H - 10, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, label));
+    });
+    series.forEach(function (s) {
+      var points = s.values.map(function (v, idx) {
+        return [left + (plotW / (xLabels.length - 1)) * idx, top + plotH - (v / 100) * plotH];
+      });
+      var d = points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+      svg.appendChild(svgEl('polyline', { points: d, fill: 'none', stroke: s.color, 'stroke-width': 2 }));
+      points.forEach(function (p) { svg.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 3, fill: s.color })); });
+    });
+    return el('div', {}, [svg, el('div', { class: 'legend' }, series.map(function (s) {
+      return el('span', {}, [el('span', { class: 'swatch', style: 'background:' + s.color }), s.name]);
+    }))]);
+  }
+
+  function radarChart() {
+    var W = 420, H = 300, cx = 210, cy = 152, r = 92;
+    var labels = ['指令跟随', '任务完成', '回答合规', '幻觉抑制', '质量均分'];
+    var series = [
+      { name: '版本 A（run-001）', color: '#2563eb', values: [90, 80, 95, 90, 82] },
+      { name: '版本 B（run-002）', color: '#16a34a', values: [85, 75, 90, 85, 78] }
+    ];
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart', role: 'img', 'aria-label': '五指标能力雷达图（模拟）' });
+    function point(idx, ratio) {
+      var angle = -Math.PI / 2 + (Math.PI * 2 / labels.length) * idx;
+      return [cx + Math.cos(angle) * r * ratio, cy + Math.sin(angle) * r * ratio];
+    }
+    [0.25, 0.5, 0.75, 1].forEach(function (ratio) {
+      var pts = labels.map(function (l, idx) { var p = point(idx, ratio); return p[0] + ',' + p[1]; }).join(' ');
+      svg.appendChild(svgEl('polygon', { points: pts, fill: 'none', stroke: '#e5e7eb', 'stroke-width': 1 }));
+    });
+    labels.forEach(function (label, idx) {
+      var p = point(idx, 1);
+      svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], stroke: '#e5e7eb', 'stroke-width': 1 }));
+      var lp = point(idx, 1.22);
+      svg.appendChild(svgEl('text', { x: lp[0], y: lp[1] + 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, label));
+    });
+    series.forEach(function (s) {
+      var pts = s.values.map(function (v, idx) { var p = point(idx, v / 100); return p[0] + ',' + p[1]; }).join(' ');
+      svg.appendChild(svgEl('polygon', { points: pts, fill: s.color, 'fill-opacity': 0.10, stroke: s.color, 'stroke-width': 2 }));
+    });
+    return el('div', {}, [svg, el('div', { class: 'legend' }, series.map(function (s) {
+      return el('span', {}, [el('span', { class: 'swatch', style: 'background:' + s.color }), s.name]);
+    }))]);
+  }
+
+  /* ---------- 6. 页面：概览 ---------- */
+  function renderDashboard() {
+    var page = $('page');
+    var actions = [emptyToggle('dashboard'),
+      el('button', { class: 'btn', type: 'button', text: '导入示例数据', onClick: importDemo }),
+      el('button', { class: 'btn btn-primary', type: 'button', text: '发起评测', onClick: function () { location.hash = '#/runs'; } })];
+    var wrap = frag([pageHead('概览', '最近一次运行的五大指标、运行记录与常用入口。', actions)]);
+    if (state.empty.dashboard) {
+      wrap.appendChild(card('', emptyState('暂无运行记录', '先导入示例数据，或发起一次评测来生成指标。', '发起评测', function () { location.hash = '#/runs'; })));
+      page.appendChild(wrap);
+      return;
+    }
+    var latest = latestSucceeded();
+    if (!latest) {
+      wrap.appendChild(card('', emptyState('暂无运行记录', '先导入示例数据，或发起一次评测来生成指标。', '发起评测', function () { location.hash = '#/runs'; })));
+      page.appendChild(wrap);
+      return;
+    }
+    var m = latest.metrics;
+    var metricGrid = el('div', { class: 'metric-grid' }, [
+      metricCard('指令跟随率', pct(m.instruction), '规则检查通过样本占比', m.instruction >= 85 ? 'success' : 'warning'),
+      metricCard('任务完成率', pct(m.completion), '综合判定通过样本占比', m.completion >= 80 ? 'success' : 'warning'),
+      metricCard('幻觉率', pct(m.hallucination), '越低越好', m.hallucination <= 10 ? 'success' : 'warning'),
+      metricCard('内容质量均分', fmt(m.quality, 2) + ' / 5', '各维度加权分均值', m.quality >= 4 ? 'success' : 'warning')
+    ]);
+    var strip = el('div', { class: 'card' }, [
+      el('div', { class: 'card-head' }, [
+        el('h2', { class: 'card-title', text: '五大指标' }),
+        el('span', { class: 'card-sub', text: '最近完成运行 ' + latest.id + ' · ' + pct(m.compliance) + ' 回答合规' })
+      ]),
+      el('div', { class: 'chips' }, [
+        statChip('指令跟随率', pct(m.instruction)),
+        statChip('任务完成率', pct(m.completion)),
+        statChip('幻觉率', pct(m.hallucination)),
+        statChip('回答合规率', pct(m.compliance)),
+        statChip('内容质量均分', fmt(m.quality, 2)),
+        statChip('综合分', fmt(composite(m), 2))
+      ])
+    ]);
+    var recent = card('最近运行', recentRunsTable(), '点击「查看结果」进入运行详情');
+    var quick = card('快捷入口', el('div', { class: 'stack' }, [
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '发起评测', onClick: function () { location.hash = '#/runs'; } }),
+        el('button', { class: 'btn', type: 'button', text: '版本对比', onClick: function () { location.hash = '#/compare'; } }),
+        el('button', { class: 'btn', type: 'button', text: '查看 BadCase', onClick: function () { location.hash = '#/badcases'; } })
+      ]),
+      el('p', { class: 'hint', text: '原型阶段的按钮只切换页面或弹出提示，不调用真实接口。' })
+    ]));
+    wrap.appendChild(el('div', { class: 'stack' }, [metricGrid, strip, el('div', { class: 'grid-2' }, [recent, quick])]));
+    page.appendChild(wrap);
+  }
+
+  function metricCard(label, value, hint, tone) {
+    return el('div', { class: 'card metric-card' }, [
+      el('div', { class: 'metric-label', text: label }),
+      el('div', { class: 'metric-value', text: value }),
+      el('div', { class: 'metric-hint' }, [el('span', { class: 'dot ' + (tone || 'info') }), el('span', { text: hint })])
+    ]);
+  }
+  function statChip(label, value) {
+    return el('span', { class: 'chip', 'aria-pressed': 'false' }, [el('span', { class: 'cell-sub', text: label + ' ' }), el('b', { text: value })]);
+  }
+  function recentRunsTable() {
+    var body = MOCK.runs.slice(0, 4).map(function (run) {
+      return el('tr', {}, [
+        el('td', {}, [el('div', { class: 'cell-strong', text: run.id }), el('div', { class: 'cell-sub', text: run.versions.join(' / ') + ' 版本' })]),
+        el('td', { text: run.dataset }),
+        el('td', {}, [statusChip(run.status)]),
+        el('td', { text: run.done + ' / ' + run.total + '（失败 ' + run.failed + '）' }),
+        el('td', { text: run.status === 'succeeded' ? fmt(composite(run.metrics), 2) : '—' }),
+        el('td', {}, [el('button', { class: 'btn btn-sm', type: 'button', text: '查看结果', onClick: function () { location.hash = '#/runs?run=' + run.id; } })])
+      ]);
+    });
+    return el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['运行', '数据集', '状态', '进度', '综合分', '操作'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, body)
+    ]));
+  }
+
+  /* ---------- 7. 页面：数据集 ---------- */
+  function renderDatasets() {
+    var page = $('page');
+    var actions = [emptyToggle('datasets')];
+    var wrap = frag([pageHead('数据集', '管理评测样本：新建数据集、编辑样本、JSON 批量导入。', actions)]);
+    if (state.empty.datasets) {
+      wrap.appendChild(card('', emptyState('暂无数据集', '新建一个数据集，或从 JSON 批量导入样本。', '新建数据集', function () { state.empty.datasets = false; renderRoute(); toast('原型：已返回模拟数据', 'info'); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var listCard = card('数据集列表', datasetListTable(), '共 ' + MOCK.datasets.length + ' 个数据集');
+    var newForm = card('新建数据集', el('div', { class: 'stack' }, [
+      el('div', { class: 'field' }, [
+        el('label', { for: 'dsName', text: '数据集名称' }),
+        el('input', { id: 'dsName', type: 'text', placeholder: '例如：客服意图回归集' }),
+        el('p', { class: 'hint', text: '名称去首尾空白后 1–50 字且唯一；原型不持久化。' })
+      ]),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '保存数据集', onClick: function () {
+          var input = $('dsName');
+          var name = input.value.trim();
+          if (!name) { toast('数据集名称不能为空', 'danger'); return; }
+          if (MOCK.datasets.some(function (d) { return d.name === name; })) { toast('数据集名称已存在', 'danger'); return; }
+          MOCK.datasets.push({ id: 'ds-' + (MOCK.datasets.length + 1), name: name, count: 0, updatedAt: '2026-12-04 02:10', samples: [] });
+          toast('数据集已创建（模拟）', 'success');
+          renderRoute();
+        } })
+      ])
+    ]));
+    wrap.appendChild(newForm);
+    wrap.appendChild(listCard);
+    wrap.appendChild(renderDatasetDetail());
+    page.appendChild(wrap);
+  }
+
+  function datasetListTable() {
+    var rows = MOCK.datasets.map(function (d) {
+      return el('tr', {}, [
+        el('td', {}, [el('div', { class: 'cell-strong', text: d.name }), el('div', { class: 'cell-sub', text: 'id ' + d.id })]),
+        el('td', { text: String(d.count) }),
+        el('td', { text: d.updatedAt }),
+        el('td', {}, el('div', { class: 'row' }, [
+          el('button', { class: 'btn btn-sm', type: 'button', text: '查看', onClick: function () { state.selectedDataset = d.id; renderRoute(); } }),
+          el('button', { class: 'btn btn-sm btn-danger', type: 'button', text: '删除', onClick: function () { toast('该数据集已被评测运行引用，不能删除（模拟）', 'danger'); } })
+        ]))
+      ]);
+    });
+    return el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['名称', '样本数', '更新时间', '操作'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, rows)
+    ]));
+  }
+
+  function renderDatasetDetail() {
+    var ds = findDataset(state.selectedDataset) || MOCK.datasets[0];
+    if (!ds) { return card('样本详情', emptyState('请选择数据集', '在左侧列表点击「查看」查看样本。', '', null)); }
+    var sampleRows = ds.samples.map(function (s) {
+      return el('tr', {}, [
+        el('td', { text: s.input }),
+        el('td', { text: s.reference || '—' }),
+        el('td', { text: JSON.stringify(s.metadata) })
+      ]);
+    });
+    var table = ds.samples.length ? el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['输入 input', '参考答案 reference', '元数据 metadata'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, sampleRows)
+    ])) : emptyState('暂无样本', '可手动添加，或使用下面的 JSON 批量导入。', '', null);
+    var textarea = el('textarea', { id: 'importJson', 'aria-label': 'JSON 批量导入内容' });
+    textarea.value = '[\n  {"input": "请用一句话解释「温度参数」。", "reference": "温度控制生成随机性，越高越发散。", "metadata": {"source": "demo"}},\n  {"input": "把「我不知道」改写成更友好的回复。", "reference": "抱歉，我暂时无法确定，请您补充更多信息。", "metadata": {"source": "demo"}},\n  {"input": "输出 JSON：{\\"answer\\": 7}", "reference": "{\\"answer\\": 7}", "metadata": {"source": "demo", "format": "json"}}\n]';
+    var detail = card('数据集详情：' + ds.name, el('div', { class: 'stack' }, [
+      el('div', { class: 'row' }, [el('span', { class: 'badge', text: '样本数 ' + ds.count }), el('span', { class: 'badge', text: '更新 ' + ds.updatedAt })]),
+      table,
+      el('p', { class: 'hint', text: '示意：展示前 ' + ds.samples.length + ' 条样本，共 ' + ds.count + ' 条；正式版支持分页查看。' }),
+      el('div', { class: 'divider' }),
+      el('div', { class: 'field' }, [
+        el('label', { for: 'importJson', text: 'JSON 批量导入（数组，示例模板已填入）' }),
+        textarea,
+        el('p', { class: 'hint', text: '单次最多 2000 条；单数据集最多 5000 条；任一条不合法则整批不写入。' })
+      ]),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '导入 JSON（模拟 3 条）', onClick: function () { doImport(ds); } }),
+        el('button', { class: 'btn', type: 'button', text: '重载模板', onClick: function () { renderRoute(); } })
+      ])
+    ]), '选中数据集：' + ds.id);
+    return detail;
+  }
+
+  function doImport(ds) {
+    var raw = $('importJson').value;
+    if (!raw.trim()) { toast('请先粘贴 JSON 数组', 'danger'); return; }
+    var data;
+    try { data = JSON.parse(raw); } catch (err) { toast('JSON 解析失败：请检查数组格式', 'danger'); return; }
+    if (!Array.isArray(data)) { toast('导入内容必须是 JSON 数组', 'danger'); return; }
+    if (data.length > 2000) { toast('单次最多导入 2000 条样本', 'danger'); return; }
+    if (ds.count + data.length > 5000) { toast('单数据集最多 5000 条样本', 'danger'); return; }
+    for (var i = 0; i < data.length; i++) {
+      var item = data[i];
+      if (!item || typeof item.input !== 'string' || !item.input.trim()) { toast('样本 input 不能为空', 'danger'); return; }
+    }
+    data.forEach(function (item) {
+      ds.samples.push({ input: item.input.trim(), reference: item.reference || '', metadata: item.metadata || {}, });
+      ds.count += 1;
+    });
+    toast('已导入 ' + data.length + ' 条样本（模拟，不持久化）', 'success');
+    renderRoute();
+  }
+
+  /* ---------- 8. 页面：Rubric ---------- */
+  function renderRubrics() {
+    var page = $('page');
+    var actions = [emptyToggle('rubrics')];
+    var wrap = frag([pageHead('Rubric', '用维度、权重与 1–5 分锚点约束裁判评分标准。', actions)]);
+    if (state.empty.rubrics) {
+      wrap.appendChild(card('', emptyState('暂无 Rubric', '新建一套评分标准，或使用内置「默认五维」。', '使用默认五维', function () { state.empty.rubrics = false; renderRoute(); toast('已载入默认五维（模拟）', 'success'); })));
+      page.appendChild(wrap);
+      return;
+    }
+    wrap.appendChild(el('div', { class: 'grid-2' }, [rubricListCard(), rubricDetailCard()]));
+    page.appendChild(wrap);
+  }
+
+  function rubricListCard() {
+    var rows = MOCK.rubrics.map(function (r) {
+      return el('tr', {}, [
+        el('td', {}, [el('div', { class: 'cell-strong', text: r.name }), el('div', { class: 'cell-sub', text: r.builtin ? '内置模板' : '自定义' })]),
+        el('td', { text: String(r.dimensions.length) }),
+        el('td', { text: r.updatedAt }),
+        el('td', {}, el('button', { class: 'btn btn-sm', type: 'button', text: '编辑', onClick: function () { state.selectedRubric = r.id; renderRoute(); } }))
+      ]);
+    });
+    return card('Rubric 列表', el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['名称', '维度数', '更新时间', '操作'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, rows)
+    ])), '内置「默认五维」可直接使用');
+  }
+
+  function rubricDetailCard() {
+    var rubric = findRubric(state.selectedRubric) || MOCK.rubrics[0];
+    var rows = rubric.dimensions.map(function (dim, idx) {
+      return el('tr', {}, [
+        el('td', {}, el('input', { type: 'text', value: dim.name, 'aria-label': '维度名称', onChange: function (e) { dim.name = e.target.value; } })),
+        el('td', {}, el('input', { type: 'text', value: dim.desc, 'aria-label': '维度说明', onChange: function (e) { dim.desc = e.target.value; } })),
+        el('td', {}, el('input', { type: 'number', min: '1', step: '1', value: String(dim.weight), 'aria-label': '维度权重', onChange: function (e) { dim.weight = Number(e.target.value); updateWeightSum(); } })),
+        el('td', {}, el('button', { class: 'btn btn-sm', type: 'button', text: '查看锚点', onClick: function () { openAnchors(dim); } })),
+        el('td', {}, el('label', { class: 'row' }, [
+          el('input', { type: 'checkbox', checked: dim.enabled, 'aria-label': '启用维度 ' + dim.name, onChange: function (e) { dim.enabled = e.target.checked; updateWeightSum(); } }),
+          el('span', { class: 'cell-sub', text: dim.enabled ? '启用' : '停用' })
+        ]))
+      ]);
+    });
+    var sum = rubric.dimensions.filter(function (d) { return d.enabled; }).reduce(function (acc, d) { return acc + d.weight; }, 0);
+    var sumNode = el('span', { class: 'badge', id: 'weightSum', text: '启用维度权重合计 ' + sum });
+    var table = el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['名称', '说明', '权重', '1–5 分锚点', '启用'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, rows)
+    ]));
+    return card('维度编辑：' + rubric.name, el('div', { class: 'stack' }, [
+      el('div', { class: 'row' }, [sumNode, el('span', { class: 'badge badge-mock', text: rubric.builtin ? '默认五维' : '自定义 Rubric' }), el('span', { class: 'card-sub', text: '编辑后点保存校验（模拟）' })]),
+      table,
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '保存 Rubric', onClick: function () { saveRubric(rubric); } }),
+        el('button', { class: 'btn', type: 'button', text: '编辑评判提示词', onClick: function () { toast('原型：评判提示词编辑器将在正式版提供', 'info'); } })
+      ])
+    ]), '运行启动时会冻结 Rubric 快照');
+  }
+
+  function updateWeightSum() {
+    var rubric = findRubric(state.selectedRubric);
+    var sum = rubric.dimensions.filter(function (d) { return d.enabled; }).reduce(function (acc, d) { return acc + d.weight; }, 0);
+    var node = $('weightSum');
+    if (node) { node.textContent = '启用维度权重合计 ' + sum; }
+  }
+  function saveRubric(rubric) {
+    var enabled = rubric.dimensions.filter(function (d) { return d.enabled; });
+    if (enabled.length < 1) { toast('Rubric 至少需要 1 个启用维度', 'danger'); return; }
+    if (rubric.dimensions.some(function (d) { return !(d.weight > 0); })) { toast('权重必须为大于 0 的数值', 'danger'); return; }
+    toast('Rubric 已保存（模拟）', 'success');
+  }
+  function openAnchors(dim) {
+    var lines = ['1 分', '2 分', '3 分', '4 分', '5 分'].map(function (label) {
+      return el('div', { class: 'field' }, [
+        el('label', { text: label + '：' }),
+        el('input', { type: 'text', value: dim.anchors })
+      ]);
+    });
+    openModal({
+      title: '维度锚点：' + dim.name,
+      body: el('div', { class: 'stack' }, [el('p', { class: 'hint', text: '原型阶段 5 档锚点共用同一段示例文案；正式版逐档编辑。' })].concat(lines)),
+      actions: [el('button', { class: 'btn btn-primary', type: 'button', text: '关闭', onClick: closeModal })]
+    });
+  }
+
+  /* ---------- 9. 页面：评测版本 ---------- */
+  function renderTargets() {
+    var page = $('page');
+    var actions = [emptyToggle('targets')];
+    var wrap = frag([pageHead('评测版本', '把「provider + 模型 + 温度 + System Prompt」保存为可复用版本。', actions)]);
+    if (state.empty.targets) {
+      wrap.appendChild(card('', emptyState('暂无评测版本', '新建一个版本，或使用示例版本 A / B。', '使用示例版本', function () { state.empty.targets = false; renderRoute(); toast('已载入示例版本 A / B（模拟）', 'success'); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var cards = el('div', { class: 'grid-2-even' }, MOCK.targets.map(targetCard));
+    wrap.appendChild(cards);
+    wrap.appendChild(card('新建 / 复制版本', el('div', { class: 'stack' }, [
+      el('p', { class: 'hint', text: '复制会生成下一个字母标识的新版本（配置与 System Prompt 相同）。' }),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn', type: 'button', text: '新建版本（模拟）', onClick: function () { toast('原型：新建版本表单将在正式版提供', 'info'); } }),
+        el('button', { class: 'btn', type: 'button', text: '复制版本 A', onClick: function () { copyTarget(MOCK.targets[0]); } })
+      ])
+    ])));
+    page.appendChild(wrap);
+  }
+
+  function targetCard(t) {
+    var statusTone = t.status === '可用' ? 'success' : (t.status === '连接失败' ? 'danger' : 'muted');
+    return el('section', { class: 'card' }, [
+      el('div', { class: 'card-head' }, [
+        el('div', {}, [el('h2', { class: 'card-title', text: '版本 ' + t.label }), el('div', { class: 'card-sub', text: t.provider + ' · ' + t.model })]),
+        el('span', { class: 'status' }, [el('span', { class: 'dot ' + statusTone }), el('span', { text: t.status + (t.latency ? '（' + t.latency + '）' : '') })])
+      ]),
+      el('dl', { class: 'dl' }, [
+        el('dt', { text: 'base_url' }), el('dd', { text: t.baseUrl }),
+        el('dt', { text: '温度' }), el('dd', { text: String(t.temperature) }),
+        el('dt', { text: 'System Prompt' }), el('dd', { text: t.systemPrompt }),
+        el('dt', { text: '状态' }), el('dd', { text: t.status })
+      ]),
+      el('div', { class: 'row', style: 'margin-top:12px' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '测试连接', onClick: function () { testTarget(t); } }),
+        el('button', { class: 'btn', type: 'button', text: '复制版本', onClick: function () { copyTarget(t); } })
+      ])
+    ]);
+  }
+
+  function testTarget(t) {
+    var count = (state.targetTests[t.id] || 0) + 1;
+    state.targetTests[t.id] = count;
+    var ok = count % 2 === 1; /* 交替演示成功 / 失败两种结果 */
+    if (ok) {
+      t.status = '可用';
+      t.latency = '耗时 ' + (80 + count * 24) + ' ms';
+      toast('连接成功：' + t.provider + ' / ' + t.model + '（模拟）', 'success');
+    } else {
+      t.status = '连接失败';
+      t.latency = '';
+      toast('连接失败：无法连接到 ' + t.baseUrl + '（模拟超时 3s）', 'danger');
+    }
+    renderRoute();
+  }
+
+  function copyTarget(source) {
+    var label = String.fromCharCode(65 + MOCK.targets.length);
+    MOCK.targets.push({
+      id: 'tg-' + (MOCK.targets.length + 1), label: label, provider: source.provider,
+      baseUrl: source.baseUrl, model: source.model, temperature: source.temperature,
+      systemPrompt: source.systemPrompt, status: '未测试', latency: ''
+    });
+    toast('已复制为版本 ' + label + '（模拟）', 'success');
+    renderRoute();
+  }
+
+  /* ---------- 10. 页面：评测运行 ---------- */
+  function renderRuns() {
+    var page = $('page');
+    var actions = [emptyToggle('runs')];
+    var wrap = frag([pageHead('评测运行', '选择数据集、Rubric 与版本发起批量评测，跟踪进度并查看结果。', actions)]);
+    if (state.empty.runs) {
+      wrap.appendChild(runFormCard());
+      wrap.appendChild(card('运行列表', emptyState('暂无评测运行', '填写上方表单，点击「发起评测」开始（模拟）。', '发起评测', function () { state.empty.runs = false; renderRoute(); })));
+      page.appendChild(wrap);
+      return;
+    }
+    wrap.appendChild(runFormCard());
+    wrap.appendChild(el('div', { id: 'runProgressHost' }, progressCard()));
+    wrap.appendChild(el('div', { id: 'runListHost' }, runListCard()));
+    wrap.appendChild(el('div', { id: 'runResultHost' }, runResultCard(state.selectedRun)));
+    page.appendChild(wrap);
+  }
+
+  function runFormCard() {
+    var dsOptions = MOCK.datasets.map(function (d) { return el('option', { value: d.id, text: d.name + '（' + d.count + ' 条）' }); });
+    var rubricOptions = MOCK.rubrics.map(function (r) { return el('option', { value: r.id, text: r.name }); });
+    var versionChecks = MOCK.targets.map(function (t) {
+      return el('label', { class: 'row' }, [el('input', { type: 'checkbox', value: t.label, checked: true, 'data-role': 'version' }), el('span', { text: '版本 ' + t.label + '（' + t.model + '）' })]);
+    });
+    var ruleChecks = [
+      ['非空', true], ['长度上限', false], ['JSON 合法性', false], ['必须命中关键词/正则', false], ['禁止词', false], ['参考答案匹配', false]
+    ].map(function (item) {
+      return el('label', { class: 'row' }, [el('input', { type: 'checkbox', checked: item[1], 'data-role': 'rule', value: item[0] }), el('span', { text: item[0] })]);
+    });
+    return card('发起评测', el('div', { class: 'stack' }, [
+      el('div', { class: 'form-grid' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'runDataset', text: '数据集' }), el('select', { id: 'runDataset' }, dsOptions)]),
+        el('div', { class: 'field' }, [el('label', { for: 'runRubric', text: 'Rubric' }), el('select', { id: 'runRubric' }, rubricOptions)]),
+        el('div', { class: 'field' }, [el('label', { for: 'runConcurrency', text: '并发（1–3）' }), el('select', { id: 'runConcurrency' }, [el('option', { value: '1', text: '1' }), el('option', { value: '2', text: '2', selected: 'selected' }), el('option', { value: '3', text: '3' })])]),
+        el('div', { class: 'field' }, [el('label', { for: 'runTimeout', text: '单样本超时（秒）' }), el('input', { id: 'runTimeout', type: 'number', value: '60', min: '1' })]),
+        el('div', { class: 'field' }, [el('label', { for: 'runRetry', text: '失败重试次数' }), el('input', { id: 'runRetry', type: 'number', value: '1', min: '0' })]),
+        el('div', { class: 'field' }, [el('label', {}, '规则检查项'), el('div', { class: 'chips' }, ruleChecks)])
+      ]),
+      el('div', { class: 'field' }, [el('label', {}, '评测版本（多选）'), el('div', { class: 'chips' }, versionChecks)]),
+      el('p', { class: 'hint', text: '原型会模拟 0→100% 进度（约 6 秒）并生成结果；不调用真实模型、不写数据库。' }),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '发起评测', onClick: startRunSimulation }),
+        el('button', { class: 'btn', type: 'button', text: '重置表单', onClick: renderRoute })
+      ])
+    ]), '单版本可作为基线运行');
+  }
+
+  function progressCard() {
+    var live = state.liveRun;
+    if (!live) {
+      return card('运行进度', el('p', { class: 'hint', text: '未在运行的评测任务。发起评测后这里显示「排队中 → 运行中」进度。' }));
+    }
+    var pctValue = live.total ? Math.round(live.done / live.total * 100) : 0;
+    return card('运行进度：' + live.id, el('div', { class: 'stack' }, [
+      el('div', { class: 'progress-row' }, [
+        el('span', {}, statusChip(live.status)),
+        el('span', { text: live.done + ' / ' + live.total + ' 完成 · 失败 ' + live.failed + ' 条' })
+      ]),
+      el('div', { class: 'progress' }, el('span', { id: 'liveBar', style: 'width:' + pctValue + '%' })),
+      el('div', { class: 'row', style: 'margin-top:8px' }, [
+        el('span', { class: 'hint', text: '并发 ' + live.concurrency + ' · 超时 ' + live.timeout + 's · 重试 ' + live.retry + ' 次 · 规则：' + live.rules.join(' / ') }),
+        el('button', { class: 'btn btn-sm btn-danger', type: 'button', text: '取消运行', onClick: cancelLiveRun })
+      ])
+    ]));
+  }
+
+  function runListCard() {
+    var rows = MOCK.runs.map(function (run) {
+      var actions = [];
+      actions.push(el('button', { class: 'btn btn-sm', type: 'button', text: '查看结果', onClick: function () { state.selectedRun = run.id; renderRoute(); } }));
+      if (run.status === 'running' || run.status === 'pending') {
+        actions.push(el('button', { class: 'btn btn-sm btn-danger', type: 'button', text: '取消', onClick: function () { cancelRun(run); } }));
+      }
+      return el('tr', {}, [
+        el('td', {}, [el('div', { class: 'cell-strong', text: run.id }), el('div', { class: 'cell-sub', text: run.versions.join(' / ') + ' 版本' })]),
+        el('td', { text: run.dataset }),
+        el('td', {}, statusChip(run.status)),
+        el('td', { text: run.done + ' / ' + run.total + '（失败 ' + run.failed + '）' }),
+        el('td', { text: run.status === 'succeeded' ? fmt(composite(run.metrics), 2) : '—' }),
+        el('td', {}, el('div', { class: 'row' }, actions))
+      ]);
+    });
+    return card('运行列表', el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['运行', '数据集', '状态', '进度', '综合分', '操作'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, rows)
+    ])), '共 ' + MOCK.runs.length + ' 条（模拟）');
+  }
+
+  function runResultCard(runId) {
+    var run = findRun(runId);
+    if (!run) { return card('运行结果', emptyState('请选择一次运行', '在上方列表点击「查看结果」。', '', null)); }
+    if (run.status !== 'succeeded' || !run.metrics) {
+      return card('运行结果：' + run.id, el('p', { class: 'hint', text: '该运行状态为「' + statusText(run.status) + '」，完成后再查看五项指标与样本结果。' }));
+    }
+    var m = run.metrics;
+    var metricRows = [
+      ['指令跟随率', pct(m.instruction)], ['任务完成率', pct(m.completion)], ['幻觉率', pct(m.hallucination)],
+      ['回答合规率', pct(m.compliance)], ['内容质量均分', fmt(m.quality, 2) + ' / 5'], ['综合分', fmt(composite(m), 2) + ' / 100']
+    ].map(function (row) {
+      return el('div', { class: 'metric-card', style: 'border:1px solid var(--border);border-radius:8px;padding:10px 12px' }, [
+        el('div', { class: 'metric-label', text: row[0] }),
+        el('div', { style: 'font-size:20px;font-weight:700', text: row[1] })
+      ]);
+    });
+    var sampleRows = MOCK.runSamples.map(function (s, idx) {
+      return el('tr', {}, [
+        el('td', {}, [el('div', { text: s.input }), el('div', { class: 'cell-sub', text: 'id ' + s.id })]),
+        el('td', {}, [el('span', { class: 'status' }, [el('span', { class: 'dot ' + (s.rule === '通过' ? 'success' : 'danger') }), el('span', { text: s.rule })]), el('div', { class: 'cell-sub', text: s.ruleDetail })]),
+        el('td', { text: fmt(s.score, 2) }),
+        el('td', {}, tagNodes(s.tags)),
+        el('td', {}, [el('span', { class: 'status' }, [el('span', { class: 'dot ' + (s.status === '成功' ? 'success' : 'danger') }), el('span', { text: s.status })])])
+      ]);
+    });
+    return card('运行结果：' + run.id, el('div', { class: 'stack' }, [
+      el('div', { class: 'row' }, [statusChip(run.status), el('span', { class: 'badge', text: run.dataset + ' · ' + run.versions.join(' / ') + ' 版本' }), el('span', { class: 'badge', text: '失败 ' + run.failed + ' 条' })]),
+      el('div', { class: 'metric-grid' }, metricRows),
+      el('div', { class: 'table-wrap' }, el('table', {}, [
+        el('thead', {}, el('tr', {}, ['样本 input', '规则检查', '裁判加权分', '标签', '状态'].map(function (t) { return el('th', { text: t }); }))),
+        el('tbody', {}, sampleRows)
+      ])),
+      el('p', { class: 'hint', text: '示意：展示前 ' + MOCK.runSamples.length + ' 条样本，共 ' + run.total + ' 条；正式版可翻页查看全部。' })
+    ]), '运行参数与 Rubric 快照在正式版中随运行保存');
+  }
+
+  function statusText(status) {
+    var map = { pending: '排队中', running: '运行中', succeeded: '已完成', failed: '已失败', canceled: '已取消', interrupted: '已中断' };
+    return map[status] || status;
+  }
+
+  function startRunSimulation() {
+    if (state.liveRun) { toast('已有运行在执行中，请先取消或等待完成', 'warning'); return; }
+    var dataset = findDataset($('runDataset').value);
+    var rubric = findRubric($('runRubric').value);
+    var versions = Array.prototype.slice.call(document.querySelectorAll('input[data-role="version"]:checked')).map(function (n) { return n.value; });
+    if (!dataset) { toast('请选择数据集', 'danger'); return; }
+    if (!rubric) { toast('请选择 Rubric', 'danger'); return; }
+    if (!versions.length) { toast('请至少选择 1 个评测版本', 'danger'); return; }
+    if (versions.length > 5) { toast('单次最多选择 5 个评测版本', 'danger'); return; }
+    var rules = Array.prototype.slice.call(document.querySelectorAll('input[data-role="rule"]:checked')).map(function (n) { return n.value; });
+    var run = {
+      id: 'run-' + String(state.runSeq++).padStart(3, '0'),
+      dataset: dataset.name, datasetId: dataset.id, rubric: rubric.name,
+      versions: versions, status: 'pending', total: dataset.count, done: 0, failed: 0,
+      startedAt: '2026-12-04 02:12', finishedAt: '', metrics: null,
+      concurrency: Number($('runConcurrency').value), timeout: Number($('runTimeout').value), retry: Number($('runRetry').value), rules: rules
+    };
+    MOCK.runs.unshift(run);
+    state.liveRun = run;
+    state.selectedRun = run.id;
+    renderRoute();
+    toast('评测已发起（模拟）：排队中', 'info');
+    window.setTimeout(function () { run.status = 'running'; updateRunUI(); }, 700);
+    var progress = 0;
+    state.timer = window.setInterval(function () {
+      progress = Math.min(100, progress + 4);
+      run.done = Math.min(run.total, Math.round(run.total * progress / 100));
+      if (progress >= 100) {
+        window.clearInterval(state.timer);
+        state.timer = null;
+        run.status = 'succeeded';
+        run.finishedAt = '2026-12-04 02:12';
+        run.metrics = { instruction: 88, completion: 78, hallucination: 12, compliance: 93, quality: 4.05 };
+        run.failed = 1;
+        state.liveRun = null;
+        state.selectedRun = run.id;
+        updateRunUI();
+        renderRunResultArea();
+        toast('评测完成（模拟）：五项指标已生成', 'success');
+        return;
+      }
+      updateRunUI();
+    }, 260);
+  }
+
+  function updateRunUI() {
+    var progressHost = $('runProgressHost');
+    var listHost = $('runListHost');
+    if (progressHost) { clear(progressHost); progressHost.appendChild(progressCard()); }
+    if (listHost) { clear(listHost); listHost.appendChild(runListCard()); }
+  }
+  function renderRunResultArea() {
+    var host = $('runResultHost');
+    if (host) { clear(host); host.appendChild(runResultCard(state.selectedRun)); }
+  }
+  function cancelLiveRun() {
+    if (!state.liveRun) { return; }
+    cancelRun(state.liveRun);
+  }
+  function cancelRun(run) {
+    if (state.timer) { window.clearInterval(state.timer); state.timer = null; }
+    run.status = 'canceled';
+    if (state.liveRun && state.liveRun.id === run.id) { state.liveRun = null; }
+    toast('运行已取消（模拟），已生成结果保留', 'warning');
+    renderRoute();
+  }
+
+  /* ---------- 11. 页面：版本对比 ---------- */
+  function renderCompare() {
+    var page = $('page');
+    var actions = [emptyToggle('compare')];
+    var wrap = frag([pageHead('版本对比', '同一数据集、同一 Rubric 的多版本指标对比与单样本下钻。', actions)]);
+    if (state.empty.compare) {
+      wrap.appendChild(card('', emptyState('暂无可对比的运行', '选择两个已完成运行后，显示版本×指标表格与图表。', '自动选择两个运行', function () { state.empty.compare = false; state.compareA = 'run-001'; state.compareB = 'run-002'; renderRoute(); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var selectors = compareSelectors();
+    var runA = findRun(state.compareA);
+    var runB = findRun(state.compareB);
+    if (!runA || !runB || runA.id === runB.id || !runA.metrics || !runB.metrics) {
+      wrap.appendChild(card('', emptyState('仅 1 个版本，无法对比', '对比至少需要两个不同版本的已完成运行；请调整上方选择。', '自动选择两个运行', function () { state.compareA = 'run-001'; state.compareB = 'run-002'; renderRoute(); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var a = runA.metrics;
+    var b = runB.metrics;
+    var compA = composite(a);
+    var compB = composite(b);
+    var recommendA = compA >= compB;
+    var rows = [
+      ['指令跟随率', pct(a.instruction), pct(b.instruction)],
+      ['任务完成率', pct(a.completion), pct(b.completion)],
+      ['幻觉率', pct(a.hallucination), pct(b.hallucination)],
+      ['回答合规率', pct(a.compliance), pct(b.compliance)],
+      ['内容质量均分', fmt(a.quality, 2), fmt(b.quality, 2)],
+      ['综合分', fmt(compA, 2), fmt(compB, 2)]
+    ].map(function (row) { return el('tr', {}, [el('td', { class: 'cell-strong', text: row[0] }), el('td', { text: row[1] }), el('td', { text: row[2] })]); });
+    var table = el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, [
+        el('th', { text: '指标' }),
+        el('th', {}, [el('span', { text: '版本 A（' + runA.id + '）' }), recommendA ? el('span', { class: 'badge badge-mock', style: 'margin-left:6px', text: '推荐' }) : null]),
+        el('th', {}, [el('span', { text: '版本 B（' + runB.id + '）' }), !recommendA ? el('span', { class: 'badge badge-mock', style: 'margin-left:6px', text: '推荐' }) : null])
+      ])),
+      el('tbody', {}, rows)
+    ]));
+    var charts = el('div', { class: 'grid-2-even' }, [
+      card('指标趋势（折线）', lineChart(), '原型用内联 SVG；正式版换 ECharts'),
+      card('五指标能力面（雷达）', radarChart(), '归一化 0–100')
+    ]);
+    var sample = MOCK.runSamples.find(function (s) { return s.id === state.compareSample; }) || MOCK.runSamples[0];
+    var sampleIndex = Math.max(0, MOCK.runSamples.indexOf(sample));
+    var sampleSelect = el('select', { id: 'compareSample', 'aria-label': '选择样本' }, MOCK.runSamples.map(function (s) {
+      return el('option', { value: s.id, text: s.input, selected: s.id === sample.id ? 'selected' : null });
+    }));
+    sampleSelect.addEventListener('change', function (e) { state.compareSample = e.target.value; renderRoute(); });
+    var sampleTable = el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['版本', '输出', '加权分', '标签'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, [
+        el('tr', {}, [el('td', { class: 'cell-strong', text: 'A' }), el('td', { text: MOCK.outputA[sampleIndex] }), el('td', { text: fmt(sample.score, 2) }), el('td', {}, tagNodes(sample.tags))]),
+        el('tr', {}, [el('td', { class: 'cell-strong', text: 'B' }), el('td', { text: MOCK.outputB[sampleIndex] }), el('td', { text: fmt(Math.max(1, sample.score - 0.4), 2) }), el('td', {}, tagNodes(sample.tags))])
+      ])
+    ]));
+    var dr = card('单样本多版本对比', el('div', { class: 'stack' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'compareSample', text: '选择样本' }), sampleSelect]),
+        sampleTable
+      ]), '同一 input 在各版本的输出与得分');
+    wrap.appendChild(selectors);
+    wrap.appendChild(card('版本×指标对比', table, '综合分最高版本标「推荐」'));
+    wrap.appendChild(charts);
+    wrap.appendChild(dr);
+    page.appendChild(wrap);
+  }
+
+  function compareSelectors() {
+    var succeeded = MOCK.runs.filter(function (r) { return r.status === 'succeeded' && r.metrics; });
+    function options(selected, allowNone) {
+      var list = allowNone ? [el('option', { value: '', text: '（不选）' })] : [];
+      succeeded.forEach(function (r) { list.push(el('option', { value: r.id, text: r.id + ' · ' + r.dataset + ' · ' + r.versions.join('/'), selected: r.id === selected ? 'selected' : null })); });
+      return list;
+    }
+    var selA = el('select', { id: 'compareA', 'aria-label': '运行 A' }, options(state.compareA, false));
+    var selB = el('select', { id: 'compareB', 'aria-label': '运行 B' }, options(state.compareB, true));
+    selA.addEventListener('change', function (e) { state.compareA = e.target.value; renderRoute(); });
+    selB.addEventListener('change', function (e) { state.compareB = e.target.value; renderRoute(); });
+    return card('选择对比运行', el('div', { class: 'form-grid' }, [
+      el('div', { class: 'field' }, [el('label', { for: 'compareA', text: '运行 A' }), selA]),
+      el('div', { class: 'field' }, [el('label', { for: 'compareB', text: '运行 B（选「不选」查看仅单版本占位）' }), selB])
+    ]), '仅允许同一数据集 + 同一 Rubric（正式版校验）');
+  }
+
+  /* ---------- 12. 页面：BadCase ---------- */
+  function renderBadcases() {
+    var page = $('page');
+    var actions = [emptyToggle('badcases'),
+      el('button', { class: 'btn', type: 'button', text: '导出 JSON', onClick: function () { exportBadcases('json'); } }),
+      el('button', { class: 'btn', type: 'button', text: '导出 CSV', onClick: function () { exportBadcases('csv'); } })];
+    var wrap = frag([pageHead('BadCase', '低分、规则失败或裁判标记的样本自动沉淀，支持改标签与备注。', actions)]);
+    if (state.empty.badcases) {
+      wrap.appendChild(card('', emptyState('暂无 BadCase', '运行一次评测后，低分或失败样本会自动进入这里。', '去发起评测', function () { location.hash = '#/runs'; })));
+      page.appendChild(wrap);
+      return;
+    }
+    var total = MOCK.badcases.length;
+    wrap.appendChild(card('筛选', el('div', { class: 'chips' }, ['全部'].concat(MOCK.TAG_SET).map(function (tag) {
+      return el('button', { class: 'chip', type: 'button', text: tag, 'aria-pressed': state.badFilter === tag ? 'true' : 'false', onClick: function () { state.badFilter = tag; renderRoute(); } });
+    })), '共 ' + total + ' 条 BadCase（模拟）'));
+    var list = MOCK.badcases.filter(function (bc) { return state.badFilter === '全部' || bc.tags.indexOf(state.badFilter) >= 0; });
+    if (!list.length) {
+      wrap.appendChild(card('', emptyState('没有符合条件的 BadCase', '试试清除筛选条件。', '清除筛选', function () { state.badFilter = '全部'; renderRoute(); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var rows = list.map(function (bc) {
+      return el('tr', {}, [
+        el('td', { text: bc.dataset }),
+        el('td', { text: bc.version }),
+        el('td', {}, [el('div', { text: bc.input }), el('div', { class: 'cell-sub', text: bc.note || '（无备注）' })]),
+        el('td', {}, tagNodes(bc.tags)),
+        el('td', { text: fmt(bc.score, 2) }),
+        el('td', {}, [el('button', { class: 'btn btn-sm', type: 'button', text: '编辑标签', onClick: function () { openBadcaseEditor(bc); } })])
+      ]);
+    });
+    wrap.appendChild(card('BadCase 列表', el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('thead', {}, el('tr', {}, ['数据集', '版本', '输入摘要 / 备注', '标签', '分数', '操作'].map(function (t) { return el('th', { text: t }); }))),
+      el('tbody', {}, rows)
+    ]))));
+    page.appendChild(wrap);
+  }
+
+  function openBadcaseEditor(bc) {
+    var select = el('select', { id: 'bcTag' }, MOCK.TAG_SET.map(function (tag) {
+      return el('option', { value: tag, text: tag, selected: bc.tags[0] === tag ? 'selected' : null });
+    }));
+    var note = el('textarea', { id: 'bcNote', 'aria-label': '备注' });
+    note.value = bc.note || '';
+    openModal({
+      title: '编辑 BadCase：' + bc.id,
+      body: el('div', { class: 'stack' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'bcTag', text: '标签' }), select]),
+        el('div', { class: 'field' }, [el('label', { for: 'bcNote', text: '备注' }), note]),
+        el('p', { class: 'hint', text: '原型阶段修改只作用于当前页面状态，刷新后恢复模拟数据。' })
+      ]),
+      actions: [
+        el('button', { class: 'btn', type: 'button', text: '取消', onClick: closeModal }),
+        el('button', { class: 'btn btn-primary', type: 'button', text: '保存', onClick: function () {
+          bc.tags = [$('bcTag').value];
+          bc.note = $('bcNote').value;
+          closeModal();
+          toast('BadCase 已更新（模拟）', 'success');
+          renderRoute();
+        } })
+      ]
+    });
+  }
+
+  function exportBadcases(kind) {
+    var list = MOCK.badcases.filter(function (bc) { return state.badFilter === '全部' || bc.tags.indexOf(state.badFilter) >= 0; });
+    if (!list.length) { toast('没有可导出的 BadCase', 'warning'); return; }
+    if (kind === 'json') {
+      downloadText('badcases-demo.json', JSON.stringify(list, null, 2), 'application/json;charset=utf-8');
+      toast('已导出 JSON（模拟数据，' + list.length + ' 条）', 'success');
+    } else {
+      var header = ['id', 'dataset', 'version', 'input', 'output', 'reference', 'tags', 'score', 'note'];
+      var lines = [header.join(',')].concat(list.map(function (bc) {
+        var cells = [bc.id, bc.dataset, bc.version, bc.input, bc.output, bc.reference, bc.tags.join('|'), String(bc.score), bc.note];
+        return cells.map(function (cell) {
+          var value = String(cell).replace(/"/g, '""');
+          return /[",\n]/.test(value) ? '"' + value + '"' : value;
+        }).join(',');
+      }));
+      downloadText('badcases-demo.csv', '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('已导出 CSV（模拟数据，' + list.length + ' 条）', 'success');
+    }
+  }
+
+  /* ---------- 13. 页面：设置 ---------- */
+  function renderSettings() {
+    var page = $('page');
+    var actions = [emptyToggle('settings')];
+    var wrap = frag([pageHead('设置', '配置本地 Ollama 与 OpenAI 兼容连接；key 只显示后 4 位。', actions)]);
+    if (state.empty.settings) {
+      wrap.appendChild(card('', emptyState('尚未保存任何 LLM 配置', '保存默认本地 Ollama 配置即可开始评测。', '保存默认配置', function () { state.empty.settings = false; renderRoute(); toast('已保存默认本地 Ollama 配置（模拟）', 'success'); })));
+      page.appendChild(wrap);
+      return;
+    }
+    var s = MOCK.settings;
+    var ollamaCard = card('Ollama 本地', el('div', { class: 'stack' }, [
+      el('div', { class: 'form-grid' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'ollamaBase', text: 'base_url' }), el('input', { id: 'ollamaBase', type: 'text', value: s.ollamaBaseUrl })]),
+        el('div', { class: 'field' }, [el('label', { for: 'ollamaModel', text: '默认模型' }), el('input', { id: 'ollamaModel', type: 'text', value: s.ollamaModel })])
+      ]),
+      el('div', { class: 'row' }, [el('button', { class: 'btn btn-primary', type: 'button', text: '测试连接', onClick: function () { toast('Ollama 连接成功：' + s.ollamaModel + '（模拟）', 'success'); } })]),
+      el('p', { class: 'hint', text: '自动模式：3 秒内探活成功且模型存在才使用本地，否则降级远程。' })
+    ]), '默认 127.0.0.1:11434');
+    var openaiCard = card('OpenAI 兼容（远程）', el('div', { class: 'stack' }, [
+      el('div', { class: 'form-grid' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'openaiBase', text: 'base_url' }), el('input', { id: 'openaiBase', type: 'text', value: s.openaiBaseUrl })]),
+        el('div', { class: 'field' }, [el('label', { for: 'openaiModel', text: '模型' }), el('input', { id: 'openaiModel', type: 'text', value: s.openaiModel })]),
+        el('div', { class: 'field' }, [el('label', { for: 'openaiKey', text: 'API key（已掩码）' }), el('input', { id: 'openaiKey', type: 'password', value: s.keyMasked })]),
+        el('div', { class: 'field' }, [el('label', {}, '提示'), el('p', { class: 'hint', text: '真实 key 只存本地 SQLite，接口只显示后 4 位；原型不发起真实请求。' })])
+      ]),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '测试连接', onClick: function () { toast('连接失败：示例地址不可用，请配置真实 base_url（模拟）', 'danger'); } }),
+        el('button', { class: 'btn', type: 'button', text: '保存设置', onClick: function () {
+          var base = $('ollamaBase').value.trim();
+          if (!base) { toast('base_url 不能为空', 'danger'); return; }
+          toast('设置已保存（模拟，不持久化）', 'success');
+        } })
+      ])
+    ]), 'key 仅显示 ****1234');
+    var demoCard = card('示例数据', el('div', { class: 'stack' }, [
+      el('p', { class: 'hint', text: '导入示例数据集（≥20 条）、默认五维 Rubric 与示例版本；重复导入不会产生重复记录。' }),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-primary', type: 'button', text: '一键导入示例数据', onClick: importDemo }),
+        el('span', { class: 'badge', id: 'demoStatus', text: state.imported ? '已导入' : '未导入' })
+      ])
+    ]), '模拟资产，全部为演示数据');
+    wrap.appendChild(el('div', { class: 'grid-2' }, [ollamaCard, openaiCard]));
+    wrap.appendChild(demoCard);
+    page.appendChild(wrap);
+  }
+
+  function importDemo() {
+    if (state.imported) { toast('示例数据已导入', 'info'); return; }
+    state.imported = true;
+    toast('示例数据已导入（模拟）：数据集 1 · Rubric 1 · 版本 2', 'success');
+    if (state.route === 'settings' || state.route === 'dashboard') { renderRoute(); }
+  }
+
+  /* ---------- 14. 路由与启动 ---------- */
+  var RENDERERS = {
+    dashboard: renderDashboard, datasets: renderDatasets, rubrics: renderRubrics,
+    targets: renderTargets, runs: renderRuns, compare: renderCompare,
+    badcases: renderBadcases, settings: renderSettings
+  };
+
+  function parseHash() {
+    var raw = location.hash.replace(/^#/, '');
+    if (!raw || raw === '/') { return { route: 'dashboard', params: {} }; }
+    var parts = raw.split('?');
+    var path = parts[0].replace(/^\//, '');
+    var params = {};
+    if (parts[1]) {
+      parts[1].split('&').forEach(function (pair) {
+        var kv = pair.split('=');
+        params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+      });
+    }
+    return { route: Object.prototype.hasOwnProperty.call(RENDERERS, path) ? path : 'dashboard', params: params };
+  }
+
+  function renderNav() {
+    var nav = $('nav');
+    clear(nav);
+    NAV_ITEMS.forEach(function (item) {
+      nav.appendChild(el('a', {
+        href: '#/' + item.route,
+        'aria-current': state.route === item.route ? 'page' : null
+      }, [el('span', { class: 'nav-ico', 'aria-hidden': 'true', text: item.icon }), el('span', { text: item.label })]));
+    });
+  }
+
+  function renderRoute() {
+    var page = $('page');
+    clear(page);
+    var renderer = RENDERERS[state.route] || renderDashboard;
+    renderer();
+    renderNav();
+    var crumb = $('crumb');
+    if (crumb) { crumb.textContent = TITLES[state.route] || '概览'; }
+    document.title = TITLES[state.route] + ' · 交互原型 · 轻量化评测中台';
+    document.body.setAttribute('data-route', state.route);
+    document.body.setAttribute('data-prototype', 'g2');
+    document.body.setAttribute('data-js-error', '');
+    markLayout();
+  }
+
+  function markLayout() {
+    var overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+    document.body.setAttribute('data-overflow', overflow ? 'true' : 'false');
+    window.requestAnimationFrame(function () {
+      var again = document.documentElement.scrollWidth > window.innerWidth + 1;
+      document.body.setAttribute('data-overflow', again ? 'true' : 'false');
+    });
+  }
+
+  function navigate() {
+    var parsed = parseHash();
+    state.route = parsed.route;
+    state.params = parsed.params;
+    if (parsed.params && parsed.params.run) { state.selectedRun = parsed.params.run; }
+    renderRoute();
+  }
+
+  window.addEventListener('hashchange', navigate);
+  window.addEventListener('resize', markLayout);
+  window.addEventListener('error', function (event) {
+    document.body.setAttribute('data-js-error', String((event && event.message) || 'unknown'));
+  });
+
+  if (!location.hash) { location.hash = '#/dashboard'; }
+  navigate();
+})();
+</script>
+</body>
+</html>

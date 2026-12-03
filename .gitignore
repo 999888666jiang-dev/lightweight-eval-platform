@@ -1,0 +1,27 @@
+# 项目级忽略规则（T-01 初建 2026-12-04）
+# 依据：brief §3.10 / §4 安全约束；本地数据库、密钥、依赖与构建产物禁止入库。
+
+# Python 虚拟环境与缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 本地数据与密钥
+data/*.db
+.env
+*.log
+
+# 前端依赖与构建产物
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# 制作过程文件（报告/状态/证据，不属于交付物）
+.dsh-production/
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
